@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina Weave | Modern Shop</title>
+    <style>
+        :root {
+            --primary: #ff007a; /* Neon Pink */
+            --secondary: #00d4ff; /* Electric Blue */
+            --dark: #0f172a;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body { 
+            background: var(--dark); 
+            color: white; 
+            overflow-x: hidden;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+        }
+
+        /* Navbar */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            display: none; justify-content: space-between; align-items: center;
+            padding: 20px 8%; background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(15px); border-bottom: 1px solid var(--glass);
+        }
+        .logo { font-size: 24px; font-weight: 800; background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .nav-links { display: flex; list-style: none; gap: 30px; align-items: center; }
+        .nav-links li { cursor: pointer; font-weight: 500; transition: 0.3s; text-transform: uppercase; font-size: 13px; }
+        .nav-links li:hover { color: var(--secondary); text-shadow: 0 0 10px var(--secondary); }
+
+        /* Page Logic */
+        .page { display: none; min-height: 100vh; padding-top: 100px; animation: fadeIn 0.5s ease; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Hero */
+        .hero { height: 80vh; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .hero-content h1 { font-size: clamp(3rem, 8vw, 5rem); line-height: 1.1; margin-bottom: 20px; }
+        .hero-content span { color: var(--primary); }
+
+        /* Buttons */
+        .btn-main {
+            padding: 15px 40px; background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border: none; border-radius: 50px; color: white; font-weight: bold;
+            cursor: pointer; box-shadow: 0 10px 20px rgba(255, 0, 122, 0.3); transition: 0.3s;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .btn-main:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(0, 212, 255, 0.4); }
+
+        /* Shop Grid */
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .dress-card { background: var(--glass); border-radius: 20px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1); transition: 0.4s; }
+        .dress-card:hover { border-color: var(--secondary); transform: translateY(-10px); }
+        .dress-card img { width: 100%; height: 350px; object-fit: cover; background: #1e293b; }
+        .card-info { padding: 20px; background: rgba(0,0,0,0.3); }
+        .price { font-size: 1.5rem; font-weight: bold; color: var(--secondary); }
+
+        /* Welcome/Login Container */
+        .login-container {
+            max-width: 420px; margin: 80px auto; padding: 50px 40px;
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(25px);
+            border-radius: 30px; border: 1px solid rgba(0, 212, 255, 0.2);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        .welcome-badge {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            font-weight: 800; letter-spacing: 3px; font-size: 0.8rem; margin-bottom: 10px; display: block;
+        }
+
+        input { 
+            width: 100%; padding: 16px; margin: 12px 0; 
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); 
+            border-radius: 12px; color: white; outline: none; transition: 0.3s;
+        }
+        input:focus { border-color: var(--secondary); background: rgba(255,255,255,0.1); }
+        
+        .cart-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--glass); }
+        .exit-btn { background: #ff4757; border: none; color: white; padding: 8px 15px; border-radius: 8px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav id="navbar">
+        <div class="logo">LUMINA WEAVE</div>
+        <ul class="nav-links">
+            <li onclick="showPage('home')">Home</li>
+            <li onclick="showPage('shop')">Shop</li>
+            <li onclick="showPage('cart')">Cart</li>
+            <li><button class="exit-btn" onclick="exitShop()">EXIT</button></li>
+        </ul>
+    </nav>
+
+    <!-- 1. LOGIN / WELCOME PAGE -->
+    <div id="login" class="page active">
+        <div class="login-container">
+            <span class="welcome-badge"></span>
+            <h2 style="font-size: 2rem; margin-bottom: 10px;">Welcome!, <br><span style="color: var(--secondary);">Trendsetter</span></h2>
+            <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 30px;">Sign in to access your curated style vault.</p>
+            
+            <form onsubmit="handleLogin(event)">
+                <input type="email" id="userEmail" placeholder="Email Address" required style="border-left: 3px solid var(--secondary);">
+                <input type="password" placeholder="Password" required style="border-left: 3px solid var(--primary);">
+                <button class="btn-main" id="loginBtn" style="width: 100%; margin-top: 20px;">Unlock Access</button>
+            </form>
+            
+            <p style="margin-top: 25px; font-size: 0.8rem; color: #64748b;">
+                Forgot password? <span style="color: var(--primary); cursor: pointer;">Reset style key</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- 2. HOME PAGE -->
+    <div id="home" class="page">
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Future of <span>Fashion</span></h1>
+                <p style="margin-bottom: 30px; color: #94a3b8;">Luminous threads. Iconic fits. Redefining modern elegance.</p>
+                <button class="btn-main" onclick="showPage('shop')">EXPLORE COLLECTION</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- 3. SHOP PAGE -->
+    <div id="shop" class="page">
+        <div class="container">
+            <h2 style="margin-bottom: 40px; text-align: center; letter-spacing: 2px;">DRESS GALLERY</h2>
+            <div class="grid">
+                <div class="dress-card">
+                    <img src="https://images.unsplash.com" alt="Neon">
+                    <div class="card-info"><h3>Neon Flora Maxi</h3><p class="price">₹4,999</p><button class="btn-main" style="width:100%" onclick="addToCart('Neon Flora Maxi', 4999)">Add to Cart</button></div>
+                </div>
+                <div class="dress-card">
+                    <img src="https://images.unsplash.com" alt="Silk">
+                    <div class="card-info"><h3>Electric Silk Gown</h3><p class="price">₹7,499</p><button class="btn-main" style="width:100%" onclick="addToCart('Electric Silk Gown', 7499)">Add to Cart</button></div>
+                </div>
+                <div class="dress-card">
+                    <img src="https://images.unsplash.com" alt="Cocktail">
+                    <div class="card-info"><h3>Cyber Cocktail</h3><p class="price">₹3,200</p><button class="btn-main" style="width:100%" onclick="addToCart('Cyber Cocktail', 3200)">Add to Cart</button></div>
+                </div>
+                <div class="dress-card">
+                    <img src="https://images.unsplash.com" alt="Lace">
+                    <div class="card-info"><h3>Lace Dream</h3><p class="price">₹5,800</p><button class="btn-main" style="width:100%" onclick="addToCart('Lace Dream', 5800)">Add to Cart</button></div>
+                </div>
+                <div class="dress-card">
+                    <img src="https://images.unsplash.com" alt="Velvet">
+                    <div class="card-info"><h3>Velvet Black</h3><p class="price">₹9,100</p><button class="btn-main" style="width:100%" onclick="addToCart('Velvet Black', 9100)">Add to Cart</button></div>
+                </div>
+                <div class="dress-card">
+                    <img src="https://images.unsplash.com" alt="Satin">
+                    <div class="card-info"><h3>Satin Flare</h3><p class="price">₹2,999</p><button class="btn-main" style="width:100%" onclick="addToCart('Satin Flare', 2999)">Add to Cart</button></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. CART PAGE -->
+    <div id="cart" class="page">
+        <div class="container">
+            <div class="login-container" style="max-width: 500px; text-align: left;">
+                <h2 style="text-align: center; margin-bottom: 20px;">YOUR BAG</h2>
+                <div id="cart-items-list"></div>
+                <h3 id="total-price" style="text-align: right; margin-top: 20px; color: var(--secondary);">Total: ₹0</h3>
+                <button class="btn-main" style="width:100%; margin-top: 20px;" onclick="showPage('payment')">CHECKOUT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. PAYMENT PAGE -->
+    <div id="payment" class="page">
+        <div class="login-container">
+            <h2 style="text-align: center; margin-bottom: 20px;">SECURE PAYMENT</h2>
+            <form onsubmit="handlePayment(event)">
+                <input type="text" placeholder="Card Number" required>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" placeholder="MM/YY" required>
+                    <input type="password" placeholder="CVV" required>
+                </div>
+                <button class="btn-main" style="width: 100%; margin-top: 20px;">AUTHORIZE TRANSACTION</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('userEmail').value;
+            const name = email.split('@')[0].toUpperCase();
+            const btn = document.getElementById('loginBtn');
+
+            btn.innerText = "VERIFYING...";
+            
+            setTimeout(() => {
+                alert(`Welcome back, ${name}! Your curated collection is ready.`);
+                document.getElementById('navbar').style.display = 'flex';
+                showPage('home');
+                btn.innerText = "Unlock Access";
+            }, 1000);
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function addToCart(name, price) {
+            cart.push({name, price});
+            updateCart();
+            alert(name + " added to your collection!");
+        }
+
+        function updateCart() {
+            const list = document.getElementById('cart-items-list');
+            let total = 0;
+            list.innerHTML = cart.length ? "" : "<p style='text-align:center'>No style items found</p>";
+            cart.forEach(item => {
+                list.innerHTML += `<div class="cart-item"><span>${item.name}</span><span>₹${item.price}</span></div>`;
+                total += item.price;
+            });
+            document.getElementById('total-price').innerText = "Total: ₹" + total;
+        }
+
+        function handlePayment(e) {
+            e.preventDefault();
+            alert('Purchase complete! Your gear is shipping.');
+            cart = [];
+            updateCart();
+            showPage('home');
+        }
+
+        function exitShop() {
+            if(confirm("Discard session?")) window.location.href = "https://www.google.com";
+        }
+    </script>
+</body>
+</html>
